@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Login / Register</title>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body>
+  <div class="container">
+    <h3>Register</h3>
+    <div class="card">
+      <input id="regName" placeholder="Full name"/>
+      <input id="regEmail" placeholder="Email"/>
+      <input id="regPassword" placeholder="Password" type="password"/>
+      <button onclick="register()">Register</button>
+    </div>
+
+    <h3>Login</h3>
+    <div class="card">
+      <input id="loginEmail" placeholder="Email"/>
+      <input id="loginPassword" placeholder="Password" type="password"/>
+      <button onclick="login()">Login</button>
+    </div>
+
+    <div id="msg" class="small"></div>
+  </div>
+
+<script>
+const apiBase = '/api';
+function setMsg(t) { document.getElementById('msg').innerText = t; }
+
+async function register() {
+  const email = document.getElementById('regEmail').value;
+  const password = document.getElementById('regPassword').value;
+  const name = document.getElementById('regName').value;
+  const res = await fetch(apiBase + '/auth/register', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email, password, name})
+  });
+  const data = await res.json();
+  if (res.ok) {
+    localStorage.setItem('token', data.token);
+    setMsg('Registered & logged in. Token stored. Go to Resume page.');
+  } else {
+    setMsg('Error: ' + (typeof data === 'string' ? data : JSON.stringify(data)));
+  }
+}
+
+async function login() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const res = await fetch(apiBase + '/auth/login', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email, password})
+  });
+  if (res.ok) {
+    const data = await res.json();
+    localStorage.setItem('token', data.token);
+    setMsg('Logged in. Token stored. Go to Resume page.');
+  } else {
+    const txt = await res.text();
+    setMsg('Login failed: ' + txt);
+  }
+}
+</script>
+</body>
+</html>

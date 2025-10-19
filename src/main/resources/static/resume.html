@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Resume Builder</title>
+  <link rel="stylesheet" href="/css/styles.css"/>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>Your Resume</h3>
+      <div>
+        <button onclick="logout()" class="secondary">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Update Resume</h4>
+      <input id="headline" placeholder="Headline e.g. Java Developer"/>
+      <textarea id="summary" placeholder="Summary" rows="4"></textarea>
+      <button onclick="updateResume()">Update Resume</button>
+    </div>
+
+    <div class="card">
+      <h4>Add Achievement</h4>
+      <select id="achType">
+        <option>INTERNSHIP</option>
+        <option>PROJECT</option>
+        <option>COURSE</option>
+        <option>HACKATHON</option>
+      </select>
+      <input id="achTitle" placeholder="Title"/>
+      <input id="achOrg" placeholder="Organization"/>
+      <input id="achDate" type="date"/>
+      <textarea id="achDesc" placeholder="Description" rows="3"></textarea>
+      <label><input id="achVerified" type="checkbox"/> Verified</label>
+      <br/>
+      <button onclick="addAchievement()">Add Achievement</button>
+    </div>
+
+    <div class="card">
+      <h4>Current Resume Preview</h4>
+      <div id="preview"></div>
+    </div>
+  </div>
+
+<script>
+const apiBase = '/api';
+function getToken() { return localStorage.getItem('token'); }
+function authHeaders() {
+  const t = getToken();
+  return { 'Content-Type':'application/json', 'Authorization': 'Bearer ' + t };
+}
+function logout(){ localStorage.removeItem('token'); alert('Logged out'); window.location='/login.html'; }
+
+async function updateResume(){
+  const headline = document.getElementById('headline').value;
+  const summary = document.getElementById('summary').value;
+  const res = await fetch(apiBase + '/resume/update', {
+    method:'POST', headers: authHeaders(), body: JSON.stringify({headline, summary})
+  });
+  if (res.ok) { alert('Resume updated'); loadResume(); } else { alert('Error updating resume'); }
+}
+
+async function addAchievement(){
+  const dto = {
+    type: document.getElementById('achType').value,
+    title: document.getElementById('achTitle').value,
+    organization: document.getElementById('achOrg').value,
+    date: document.getElementById('achDate').value,
+    description: document.getElementById('achDesc').value,
+    verified: document.getElementById('achVerified').checked
+  };
+  const res = await fetch(apiBase + '/achievements/add', {
+    method:'POST', headers: authHeaders(), body: JSON.stringify(dto)
+  });
+  if (res.ok) { alert('Achievement added'); loadResume(); } else { alert('Error adding achievement'); }
+}
+
+async function loadResume(){
+  const res = await fetch(apiBase + '/resume/me', { headers: authHeaders() });
+  if (!res.ok) { document.getElementById('preview').innerText = 'Please login at /login.html'; return; }
+  const resume = await res.json();
+  const achRes = await fetch(apiBase + '/achievements/me', { headers: authHeaders() });
+  const ach = (await achRes.json()) || [];
+  let html = '<h4>' + (resume.headline || 'No headline') + '</h4>';
+  html += '<p>' + (resume.summary || 'No summary') + '</p>';
+  html += '<h5>Achievements</h5>';
+  html += ach.map(a => `<div class="card"><b>${a.title}</b> <div class="small">${a.type} @ ${a.organization} ${(a.date?(' - '+a.date):'')}</div><p>${a.description||''}</p><div class="small">Verified: ${a.verified}</div></div>`).join('');
+  document.getElementById('preview').innerHTML = html;
+}
+
+window.onload = () => {
+  if (!getToken()) { window.location = '/login.html'; return; }
+  loadResume();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+@charset "UTF-8";
+
+body { font-family: Arial, sans-serif; background:#f6f8fb; margin:0; padding:0; }
+.container { max-width:900px; margin:40px auto; background:white; padding:20px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+input, textarea, select { width:100%; padding:8px; margin:6px 0 12px 0; border:1px solid #ddd; border-radius:4px; }
+button { padding:10px 16px; border:none; background:#2563eb; color:white; border-radius:6px; cursor:pointer; }
+button.secondary { background:#6b7280; }
+.header { display:flex; justify-content:space-between; align-items:center; }
+.nav { gap:12px; display:flex; }
+.card { padding:12px; border:1px solid #eee; border-radius:6px; margin-bottom:12px; }
+.small { font-size:0.9rem; color:#555; }
+a { color: #2563eb; text-decoration: none; }
